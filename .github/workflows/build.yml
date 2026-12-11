@@ -1,0 +1,27 @@
+name: Build MacFinder OS ISO
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free up disk space
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache || true
+      - name: Build the ISO (Debian live-build in a container)
+        run: |
+          docker run --privileged --rm -v "$PWD":/work -w /work debian:bookworm bash -c \
+            "apt-get update && apt-get install -y live-build ca-certificates sudo && bash build-iso.sh"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MacFinderOS-ISO
+          path: build/MacFinderOS.iso
+          retention-days: 14
+      - name: Publish as a release (easy download)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: iso-${{ github.run_number }}
+          name: MacFinder OS ISO ${{ github.run_number }}
+          files: build/MacFinderOS.iso
