@@ -1,0 +1,8 @@
+#!/bin/sh
+chmod +x /opt/macfinder/start.sh /opt/macfinder/persist.sh /opt/macfinder/server.py
+systemctl enable macfinder.service
+systemctl set-default multi-user.target || true
+systemctl mask getty@tty1.service || true
+: > /etc/issue; : > /etc/motd
+mkdir -p /etc/systemd/logind.conf.d
+printf '[Login]\nHandleLidSwitch=ignore\nIdleAction=ignore\n' > /etc/systemd/logind.conf.d/macfinder.conf

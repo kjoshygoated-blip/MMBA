@@ -1,0 +1,28 @@
+[Unit]
+Description=MacFinder OS
+After=systemd-user-sessions.service live-config.service systemd-logind.service dbus.socket
+Wants=systemd-logind.service dbus.socket
+Conflicts=getty@tty1.service
+After=getty@tty1.service
+ConditionPathExists=/dev/tty0
+
+[Service]
+Type=simple
+User=user
+ExecStartPre=+/opt/macfinder/persist.sh
+ExecStart=/usr/bin/cage -s -- /opt/macfinder/start.sh
+Restart=always
+RestartSec=1
+PAMName=login
+UtmpIdentifier=tty1
+UtmpMode=user
+TTYPath=/dev/tty1
+TTYReset=yes
+TTYVHangup=yes
+TTYVTDisallocate=yes
+StandardInput=tty-fail
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
